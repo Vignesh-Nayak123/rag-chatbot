@@ -3,7 +3,7 @@ sys.path.append(".")  # so it can import your backend
 
 from langgraph_rag_backend import (
     chatbot1, ingest_pdf, _get_retriever,
-    _THREAD_RETRIEVERS, _THREAD_METADATA,
+    _THREAD_RETRIEVERS, get_embeddings,
 )
 from datasets import Dataset
 from ragas import evaluate
@@ -11,7 +11,6 @@ from ragas.metrics import faithfulness, answer_relevancy, context_precision, con
 from ragas.llms import LangchainLLMWrapper
 from langchain_groq import ChatGroq
 from ragas.embeddings import LangchainEmbeddingsWrapper
-from langgraph_rag_backend import embeddings
 from groq import APIStatusError, BadRequestError
 from langgraph.errors import GraphRecursionError
 import time
@@ -60,10 +59,8 @@ with open(PDF_PATH, "rb") as f:
 
 
 base_retriever = _THREAD_RETRIEVERS[str(THREAD_ID)]
-base_metadata = _THREAD_METADATA[str(THREAD_ID)]
 for i in range(len(test_questions)):
     _THREAD_RETRIEVERS[f"{THREAD_ID}_{i}"] = base_retriever
-    _THREAD_METADATA[f"{THREAD_ID}_{i}"] = base_metadata
 
 
 def invoke_with_retry(chatbot, messages, config, max_retries=5):
@@ -131,7 +128,7 @@ result = evaluate(
     eval_data,
     metrics=[faithfulness, answer_relevancy, context_precision, context_recall],
     llm=judge_llm,
-    embeddings=LangchainEmbeddingsWrapper(embeddings),
+    embeddings=LangchainEmbeddingsWrapper(get_embeddings()),
     run_config=RunConfig(max_workers=1,timeout=120)
 )
 

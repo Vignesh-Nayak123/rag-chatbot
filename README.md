@@ -30,8 +30,11 @@ Adding a cross-encoder reranker on top of hybrid retrieval took **Context Precis
 - **Persistent Chat Memory** — SQLite checkpointing preserves conversation history across application restarts.
 - **Per-thread PDF Isolation** — Each conversation maintains an independent document index and memory.
 - **Resume Previous Conversations** — Continue any previous chat from the sidebar.
-- **Streaming Responses** — Token-by-token response generation for improved user experience.
-  - **Observability** — LangSmith tracing for monitoring agent executions, latency, errors, and token usage.
+- **Streaming Responses** — Token-by-token response generation, with a live status line showing which tool the agent is using.
+- **Page-cited Answers + Sources Panel** — PDF answers cite page numbers, and every answer has a collapsible panel showing the passages or tool output it was based on.
+- **Chat Management** — Chats are titled from their first question, sorted by recent activity, and can be deleted (messages and PDF index together).
+- **PDFs Survive Restarts** — A chat's PDF index is rebuilt from ChromaDB on demand, so old chats keep working with their documents after the app restarts.
+- **Observability** — LangSmith tracing for monitoring agent executions, latency, errors, and token usage.
 
 ---
 
@@ -107,6 +110,8 @@ agentic_rag_chatbot/
 ├── ragas_results.csv                   # baseline (pre-reranker) evaluation
 ├── ragas_results_with_reranker.csv     # post-reranker evaluation
 ├── requirements.txt
+├── render.yaml                         # Render deployment (persistent disk)
+├── .streamlit/config.toml
 ├── .gitignore
 └── README.md
 ```
@@ -118,8 +123,8 @@ agentic_rag_chatbot/
 ### Clone Repository
 
 ```bash
-git clone https://github.com/jinendrajain765/Agentic_rag_chatbot.git
-cd Agentic_rag_chatbot
+git clone https://github.com/Vignesh-Nayak123/rag-chatbot.git
+cd rag-chatbot
 ```
 
 ### Install Dependencies
@@ -133,14 +138,23 @@ pip install -r requirements.txt
 Create a `.env` file and add:
 
 ```
-GROQ_API_KEY=your_api_key
+GROQ_API_KEY=your_api_key            # required
+TAVILY_API_KEY=your_api_key          # optional: enables web search
+ALPHA_VANTAGE_API_KEY=your_api_key   # optional: enables the stock price tool
 ```
+
+Optional tools are switched off automatically when their key is missing; the sidebar's **Available tools** panel shows what is enabled.
 
 ### Run
 
 ```bash
 streamlit run streamlit_rag_frontend.py
 ```
+
+### Deploy
+
+- **Streamlit Community Cloud** — point it at `streamlit_rag_frontend.py`, choose Python 3.13 under *Advanced settings*, and paste the keys above into *Secrets* (`GROQ_API_KEY = "..."`). Storage there is temporary: chats and uploaded PDFs are lost when the app restarts or sleeps.
+- **Render** — `render.yaml` sets up a 2 GB instance with a persistent disk, so chats and PDFs are kept.
 
 ---
 

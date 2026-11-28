@@ -1,5 +1,9 @@
 [server]
 headless = true
+maxUploadSize = 50
 
 [browser]
 gatherUsageStats = false
+
+[theme]
+primaryColor = "#7C5CFF"

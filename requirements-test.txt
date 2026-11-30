@@ -1,0 +1,7 @@
+# Only what the unit tests need. Heavy and networked libraries (Groq, Chroma,
+# HuggingFace, LangGraph, torch) are stubbed in tests/conftest.py.
+pytest==8.3.4
+langchain-core==0.3.29
+langchain-text-splitters==0.3.5
+requests==2.34.2
+beautifulsoup4==4.15.0
